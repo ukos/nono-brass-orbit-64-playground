@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>BRASS ORBIT '64</title>
 <link rel="icon" href="assets/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -13,7 +13,8 @@
 <style>
 :root{ --ivory:#F2EBE0; --teal:#1F6E78; --charcoal:#2B2A29; --orange:#D95B30; --mustard:#E0A526; --chrome:#B8B8B2; }
 *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-html,body{height:100%;}
+html,body{height:100%; touch-action:none; overscroll-behavior:none;}
+body{position:fixed; inset:0; width:100%; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;}
 body{ font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:#ded5c2; color:var(--charcoal);
   display:flex; align-items:center; justify-content:center; min-height:100dvh; }
 #app{ position:relative; width:min(1180px,100vw); aspect-ratio:16/9; max-height:100dvh; background:var(--ivory);
@@ -32,10 +33,18 @@ button{font-family:inherit; cursor:pointer;}
 .tbtn + .tbtn{margin-top:12px;}
 #btn-start{background:var(--orange); color:var(--ivory);}
 #btn-continue{background:var(--teal); color:var(--ivory);}
-#btn-bgm{align-self:center; margin-top:16px; background:none; border:none; font-size:22px; box-shadow:none; height:auto; min-height:0;}
+#btn-bgm{align-self:center; margin-top:12px; height:56px; min-height:56px; min-width:76px; padding:0 22px;
+  border:2.5px solid var(--charcoal); border-radius:999px; background:#fff; font-size:20px; box-shadow:3px 3px 0 var(--charcoal);}
 #title-ver{margin-top:14px; text-align:center; font-size:11px; letter-spacing:.22em; opacity:.55; font-weight:700;}
 #gate-note{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); background:var(--charcoal); color:var(--ivory);
   padding:6px 16px; border-radius:999px; font-size:12.5px; font-weight:700; display:none; white-space:nowrap; z-index:5;}
+
+@media (orientation: portrait){
+  #screen-title{position:fixed; inset:0; height:100dvh; z-index:60; flex-direction:column; justify-content:flex-start; overflow-y:auto;}
+  #title-left{flex:none; width:100%; padding-right:0;}
+  #title-left img{width:90%; max-height:36dvh;}
+  #title-right{flex:none; width:100%; overflow:visible; justify-content:flex-start; margin-top:20px; padding:0;}
+}
 /* ADV */
 #screen-adv{background:#000;}
 #adv-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
@@ -124,7 +133,7 @@ button{font-family:inherit; cursor:pointer;}
       <button class="tbtn" id="btn-start">はじめから</button>
       <button class="tbtn" id="btn-continue" style="display:none;">つづきから</button>
       <button id="btn-bgm" title="音楽 ON/OFF">♪</button>
-      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.4</p>
+      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.5</p>
     </div>
     <div id="gate-note">♪ 音楽が始まりました。もう一度ボタンを押すと始まります</div>
   </section>
@@ -247,6 +256,10 @@ function playPhrase(tr){ ensureCtx(); if (S.bgmOff) return; stopVoices(cmpNodes)
 
 /* ============ SCREENS / TITLE ============ */
 const $ = id => document.getElementById(id);
+/* tap-shift guards: no scroll / pinch / double-tap zoom drift */
+document.addEventListener('touchmove', e => { if (!e.target.closest('#title-right')) e.preventDefault(); }, { passive:false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); if (id !== 'screen-title') stopTitleBgm(); }
 function refreshTitle(){ $('btn-continue').style.display = save ? '' : 'none'; $('btn-bgm').textContent = S.bgmOff ? '♪̸' : '♪'; $('btn-bgm').style.opacity = S.bgmOff ? 0.45 : 1; }
 let gatePassed = false;
