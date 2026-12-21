@@ -124,7 +124,7 @@ button{font-family:inherit; cursor:pointer;}
       <button class="tbtn" id="btn-start">はじめから</button>
       <button class="tbtn" id="btn-continue" style="display:none;">つづきから</button>
       <button id="btn-bgm" title="音楽 ON/OFF">♪</button>
-      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.1</p>
+      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.2</p>
     </div>
     <div id="gate-note">♪ 音楽が始まりました。もう一度ボタンを押すと始まります</div>
   </section>
@@ -289,7 +289,7 @@ const SCENES = [
   N('入部から1ヶ月。初めて1年生30人弱が、2・3年生と同じ「基礎合奏の輪」に加わる日。'),
   { sp:'黒崎', tx:'「……1年、初めて混ざるな。怖がるな。大きく吹こうとするな。まずは、後ろから飛んでくる“良い音”に、お前たちの音をそっと置け。」' },
   { sp:'ミコ', tx:'「最初は自分の呼吸で精一杯だった。でも、トグルスイッチを切り替えるみたいに意識を“周り”に向けた瞬間——」' } ],
-  game:{ type:'balance', label:'バランス・スロット ― 最初の合奏', target:{ tp:80, hr:60, ww:55, bs:70 } },
+  perfAfter:true, game:{ type:'balance', label:'バランス・スロット ― 最初の合奏', target:{ tp:80, hr:60, ww:55, bs:70 } },
   after:[ { sp:'ミコ', tx:'「消えた。私の音と、ソラの音と、先輩たちの音の“境界線”が、ふっと消えて、もっと大きな一つの響きになった。」' },
           { sp:'橘 レン', tx:'「……1年。今日はお前たちの音、少しだけ“アストロの色”がしたぞ。」' } ],
   result:{ title:'CHAPTER 1 CLEAR', line:'初めての合奏が終わりました。' } },
@@ -314,7 +314,7 @@ const SCENES = [
   choice:{ a:'「伝統の90点の上に、私だけの10点を乗せてみたいです」', b:'「まずは揺るがない90点の土台を、完璧にしたいです」', ea:{ flag:'cap_ch2' }, eb:{ choton:1 } } },
 { ch:2, no:4, title:'伝統 vs 個の再定義', bg:'assets/bg-grand-hall.png', lines:[
   N('講堂（夜）。大会直前の最終リハーサル。見学に訪れたカイトの前で、アストロ学園の合奏が鳴り響く。黒崎は、スライダーで一人ひとりの「叫び」を作れとだけ言った。') ],
-  game:{ type:'balance', label:'バランス・スロット ― 最終リハーサル', target:{ tp:85, hr:65, ww:60, bs:75 } },
+  perfAfter:true, game:{ type:'balance', label:'バランス・スロット ― 最終リハーサル', target:{ tp:85, hr:65, ww:60, bs:75 } },
   after:[ { sp:'黒崎', tx:'「……悪くない。だが、まだ“安全”すぎる。全国で金賞を獲るなら、正しい音の上で、お前たち一人ひとりが“叫ぶ”瞬間を作れ。」' },
           { sp:'白井 カイト', tx:'「……へえ。ただの機械じゃねえってか。面白い、全国で待ってるぜ。」' } ],
   result:{ title:'CHAPTER 2 CLEAR', line:'NEW HARMONY UNLOCKED ― 伝統と個のあいだに、新しい響きが見えてきました。' } },
@@ -332,7 +332,7 @@ const SCENES = [
 { ch:3, no:3, title:'全国大会本番', bg:'assets/bg-grand-hall.png', lines:[
   N('宇宙港中央ホール・大ステージ。'),
   { sp:'黒崎', tx:'「……聴け。そして、放て。」' } ],
-  game:{ type:'grand', label:'グランド・レゾナンス ― 全国大会本番' },
+  perfAfter:true, game:{ type:'grand', label:'グランド・レゾナンス ― 全国大会本番' },
   after:[ { sp:'ミコ', tx:'「怖くなかった。後ろに、レン先輩たちが作った揺るがない響きがあるから。私はただ、その真っ直ぐな軌道（オービット）の上を、思いっきり飛ぶだけだった。」' } ] },
 { ch:3, no:4, title:'結果発表と、最後の夕焼け', bg:'assets/bg-terrace.jpg', lines:[
   N('ホール外のテラス（夕暮れ）。見事「全国大会・金賞」を受賞。'),
@@ -340,7 +340,7 @@ const SCENES = [
   { sp:'ミコ', tx:'「うん……！ レン先輩、ありがとうございました！」' },
   { sp:'橘 レン', tx:'「礼を言うのは俺の方だ。お前たちが俺たちの音を聴いて、受け取ってくれたから、俺たちの3年間が繋がった。……さあ、そろそろ次の世代にバトンを渡す時間だ。」' } ],
   result:{ title:'CHAPTER 3 CLEAR ― GOLD PRIZE', line:'全国大会・金賞。第2楽章のファンファーレが、会場の空気を変えました。' } },
-{ ch:4, no:1, title:'最後の全体合奏', bg:'assets/bg-grand-hall.png', lines:[
+{ ch:4, no:1, title:'最後の全体合奏', bg:'assets/bg-grand-hall.png', perfAt:1, lines:[
   N('講堂（冬の夕方）。引退演奏会前夜。'),
   { sp:'黒崎', tx:'「……3年、最後の合奏だ。お疲れさま。残りは、明日のステージで好きなように鳴らせ。」' },
   { sp:'橘 レン', tx:'「……明日の演奏会が終わったら、このパート・ブースの鍵と、このノートはお前たちに渡す。」' },
@@ -380,6 +380,7 @@ const CHAR_EXPR = { '10:ミコ':'assets/char-miko-determined.png', '13:ミコ':'
 function charFor(line){ if (line.narr) return null; return CHAR_EXPR[cur + ':' + line.sp] || CHAR[line.sp] || null; }
 function renderLine(){
   const sc = sceneDef();
+  if (phase === 'lines' && sc.perfAt === lineIdx) playPhrase(tier());
   const lines = phase === 'after' ? (sc.after || []) : sc.lines;
   const line = lines[lineIdx];
   $('adv-bg').src = sc.bg;
@@ -426,6 +427,7 @@ function afterChoice(){
 }
 function afterGameOrLines(){
   const sc = sceneDef();
+  if (sc.perfAfter) playPhrase(tier());
   if (sc.after && sc.after.length){ phase = 'after'; lineIdx = 0; show('screen-adv'); renderLine(); }
   else finishScene();
 }
