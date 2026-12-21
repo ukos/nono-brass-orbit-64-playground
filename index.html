@@ -40,6 +40,10 @@ button{font-family:inherit; cursor:pointer;}
   padding:6px 16px; border-radius:999px; font-size:12.5px; font-weight:700; display:none; white-space:nowrap; z-index:5;}
 
 @media (orientation: portrait){
+  #app{width:100vw; height:100dvh; aspect-ratio:auto; max-height:none; border:none; box-shadow:none;}
+  #game-stage{height:26%;}
+  #panel{flex-direction:column; overflow-y:auto;}
+  #dial{width:min(150px,34vw); height:min(150px,34vw);}
   #screen-title{position:fixed; inset:0; height:100dvh; z-index:60; flex-direction:column; justify-content:flex-start; overflow-y:auto;}
   #title-left{flex:none; width:100%; padding-right:0;}
   #title-left img{width:90%; max-height:36dvh;}
@@ -133,7 +137,7 @@ button{font-family:inherit; cursor:pointer;}
       <button class="tbtn" id="btn-start">はじめから</button>
       <button class="tbtn" id="btn-continue" style="display:none;">つづきから</button>
       <button id="btn-bgm" title="音楽 ON/OFF">♪</button>
-      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.5</p>
+      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.6</p>
     </div>
     <div id="gate-note">♪ 音楽が始まりました。もう一度ボタンを押すと始まります</div>
   </section>
