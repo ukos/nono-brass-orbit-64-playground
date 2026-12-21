@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BRASS ORBIT '64 ― 縦切り試作 v0.1</title>
+<link rel="icon" href="assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1F6E78">
+<meta name="apple-mobile-web-app-title" content="BRASS ORBIT '64">
+<style>
+:root{
+  --ivory:#F2EBE0; --teal:#1F6E78; --charcoal:#2B2A29; --orange:#D95B30; --mustard:#E0A526; --chrome:#B8B8B2;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:#ded5c2; color:var(--charcoal);
+  display:flex; align-items:center; justify-content:center; min-height:100dvh;
+}
+#app{
+  position:relative; width:min(1180px,100vw); aspect-ratio:16/9; max-height:100dvh; background:var(--ivory);
+  overflow:hidden; border:3px solid var(--charcoal); box-shadow:6px 6px 0 var(--charcoal);
+}
+@media (max-aspect-ratio:16/10){ #app{width:100vw; height:auto;} }
+.screen{position:absolute; inset:0; display:none; flex-direction:column;}
+.screen.active{display:flex;}
+button{font-family:inherit; cursor:pointer;}
+.hard{box-shadow:3px 3px 0 var(--charcoal);}
+/* ---------- TITLE (standard v1.1, landscape) ---------- */
+#screen-title{flex-direction:row; background:var(--ivory); padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 20px;}
+#title-left{flex:1.25; display:flex; align-items:center; justify-content:center; padding-right:12px;}
+#title-left img{width:100%; max-height:100%; object-fit:contain;}
+#title-right{flex:1; overflow-y:auto; display:flex; flex-direction:column; justify-content:center; padding:0 8px;}
+#title-catch{font-weight:700; font-size:clamp(13px,1.8vw,19px); text-align:center; margin-bottom:20px; letter-spacing:.04em;}
+.tbtn{
+  height:56px; min-height:56px; border:2.5px solid var(--charcoal); border-radius:999px; font-size:clamp(15px,2vw,20px);
+  font-weight:800; text-align:center; background:#fff; color:var(--charcoal); box-shadow:3px 3px 0 var(--charcoal);
+}
+.tbtn + .tbtn{margin-top:12px;}
+#btn-start{background:var(--orange); color:var(--ivory);}
+#btn-continue{background:var(--teal); color:var(--ivory);}
+#btn-bgm{align-self:center; margin-top:16px; background:none; border:none; font-size:22px; box-shadow:none; height:auto; min-height:0;}
+#title-ver{margin-top:14px; text-align:center; font-size:11px; letter-spacing:.22em; opacity:.55; font-weight:700;}
+#gate-note{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); background:var(--charcoal); color:var(--ivory);
+  padding:6px 16px; border-radius:999px; font-size:12.5px; font-weight:700; display:none; white-space:nowrap;}
+/* ---------- ADV ---------- */
+#screen-adv{background:#000;}
+#adv-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+#adv-top{position:relative; z-index:2; display:flex; justify-content:space-between; align-items:flex-start;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 0;}
+.chip{background:var(--teal); color:var(--ivory); border:2px solid var(--charcoal); border-radius:10px; padding:5px 12px;
+  font-weight:800; font-size:clamp(11px,1.5vw,14px); box-shadow:2px 2px 0 var(--charcoal);}
+.chip.light{background:var(--ivory); color:var(--charcoal);}
+#adv-status{font-size:clamp(11px,1.5vw,14px);}
+#adv-bottom{position:relative; z-index:2; margin-top:auto; padding:0 20px 18px;}
+#adv-box{background:var(--ivory); border:3px solid var(--charcoal); border-radius:16px; box-shadow:4px 4px 0 var(--charcoal);
+  padding:14px 18px 12px; min-height:24%; cursor:pointer;}
+#adv-speaker{display:inline-block; background:var(--teal); color:var(--ivory); font-weight:800; font-size:clamp(12px,1.6vw,15px);
+  padding:3px 14px; border-radius:999px; border:2px solid var(--charcoal); margin-bottom:8px;}
+#adv-speaker.narr{background:var(--charcoal);}
+#adv-text{font-size:clamp(14px,2.1vw,20px); line-height:1.65; font-weight:600; min-height:3.2em;}
+#adv-next{text-align:right; color:var(--orange); font-size:18px; animation:blink 1.1s infinite;}
+@keyframes blink{50%{opacity:.15;}}
+#adv-choices{display:none; gap:12px; margin-top:12px; flex-wrap:wrap;}
+#adv-choices.show{display:flex;}
+.choice{flex:1 1 260px; min-height:56px; border:2.5px solid var(--charcoal); border-radius:999px; padding:10px 16px;
+  font-size:clamp(13px,1.8vw,16.5px); font-weight:700; text-align:center; background:#fff; box-shadow:3px 3px 0 var(--charcoal); line-height:1.45;}
+.choice.a{background:var(--mustard);} .choice.b{background:#fff;}
+/* ---------- PRACTICE ---------- */
+#screen-practice{background:var(--ivory);}
+#practice-stage{position:relative; height:44%; overflow:hidden; border-bottom:3px solid var(--charcoal);}
+#practice-stage img{width:100%; height:100%; object-fit:cover; object-position:center 30%;}
+#practice-stage .chip{position:absolute; top:calc(env(safe-area-inset-top,0px) + 20px); left:20px;}
+#wave-wrap{position:absolute; right:20px; top:calc(env(safe-area-inset-top,0px) + 20px); background:rgba(242,235,224,.92);
+  border:2px solid var(--charcoal); border-radius:10px; padding:6px 10px; box-shadow:2px 2px 0 var(--charcoal);}
+#panel{flex:1; display:flex; gap:14px; padding:12px 16px 14px; align-items:stretch;}
+.meter-box{flex:1.15; background:#fdfaf2; border:2.5px solid var(--charcoal); border-radius:14px; box-shadow:3px 3px 0 var(--charcoal);
+  padding:10px 12px; display:flex; flex-direction:column; align-items:center;}
+.meter-box h3, .dial-box h3, .read-box h3{font-size:11px; letter-spacing:.18em; font-weight:900; margin-bottom:6px;}
+#vu{width:100%; max-width:300px;}
+.dial-box{flex:1; background:var(--teal); border:2.5px solid var(--charcoal); border-radius:14px; box-shadow:3px 3px 0 var(--charcoal);
+  padding:10px 12px; display:flex; flex-direction:column; align-items:center; color:var(--ivory);}
+#dial{width:min(150px,19vh); height:min(150px,19vh); border-radius:50%; background:radial-gradient(circle at 35% 30%, #e8e8e2, var(--chrome) 55%, #8f8f88);
+  border:3px solid var(--charcoal); position:relative; cursor:grab; touch-action:none; box-shadow:3px 3px 0 rgba(0,0,0,.35);}
+#dial:active{cursor:grabbing;}
+#dial-pointer{position:absolute; left:50%; top:50%; width:4px; height:44%; background:var(--orange); border-radius:2px;
+  transform-origin:50% 100%; transform:translate(-50%,-100%) rotate(0deg);}
+#dial-cap{position:absolute; left:50%; top:50%; width:26%; height:26%; background:var(--charcoal); border-radius:50%; transform:translate(-50%,-50%);}
+.dial-btns{display:flex; gap:10px; margin-top:10px;}
+.dial-btns button{width:52px; height:40px; border-radius:10px; border:2.5px solid var(--charcoal); background:var(--ivory);
+  font-weight:900; font-size:15px; box-shadow:2px 2px 0 var(--charcoal);}
+.read-box{flex:1; display:flex; flex-direction:column; gap:10px;}
+.read-card{background:#fdfaf2; border:2.5px solid var(--charcoal); border-radius:14px; box-shadow:3px 3px 0 var(--charcoal); padding:10px 12px; flex:1;}
+#beat-val{font-family:"SF Mono",ui-monospace,monospace; font-size:clamp(20px,3vw,30px); font-weight:900;}
+#tube-row{display:flex; align-items:center; gap:12px;}
+#tube{width:34px; height:52px; border:2.5px solid var(--charcoal); border-radius:16px 16px 10px 10px; background:#3a3733; position:relative; overflow:hidden;}
+#tube-glow{position:absolute; inset:auto 6px 6px 6px; height:55%; background:#5a5348; border-radius:8px; transition:all .25s;}
+#tube.on #tube-glow{background:var(--mustard); box-shadow:0 0 18px 6px rgba(224,165,38,.85);}
+#tube-label{font-size:11px; font-weight:900; letter-spacing:.14em;}
+#btn-listen{min-height:48px; border:2.5px solid var(--charcoal); border-radius:999px; background:var(--orange); color:var(--ivory);
+  font-weight:800; font-size:15px; box-shadow:3px 3px 0 var(--charcoal); padding:8px 10px;}
+#practice-msg{font-size:12.5px; font-weight:700; line-height:1.5;}
+/* ---------- RESULT ---------- */
+#screen-result{background:var(--ivory); padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 20px; align-items:center; overflow-y:auto;}
+#result-card{width:min(680px,100%); background:#fdfaf2; border:3px solid var(--charcoal); border-radius:18px; box-shadow:5px 5px 0 var(--charcoal); padding:22px;}
+#result-card h2{font-size:clamp(18px,2.6vw,24px); letter-spacing:.06em; margin-bottom:6px;}
+#ren-line{font-size:clamp(14px,2vw,17px); line-height:1.7; font-weight:600; margin:10px 0 14px;}
+.cmp-row{display:flex; gap:12px; flex-wrap:wrap; margin:12px 0;}
+.cmp{flex:1 1 200px; min-height:56px; border:2.5px solid var(--charcoal); border-radius:999px; font-weight:800; font-size:15px;
+  box-shadow:3px 3px 0 var(--charcoal); padding:8px;}
+.cmp.t0{background:#fff;} .cmp.t1{background:var(--mustard);}
+#result-note{font-size:13px; line-height:1.7; font-weight:600;}
+#btn-to-title{margin-top:16px; width:100%; height:56px; border:2.5px solid var(--charcoal); border-radius:999px; background:var(--teal);
+  color:var(--ivory); font-weight:800; font-size:16px; box-shadow:3px 3px 0 var(--charcoal);}
+.small{font-size:12px; opacity:.7; font-weight:700;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TITLE -->
+  <section id="screen-title" class="screen active">
+    <div id="title-left"><img src="assets/logo.png" alt="BRASS ORBIT '64"></div>
+    <div id="title-right">
+      <p id="title-catch">90人の宇宙港、1年生30人の共鳴</p>
+      <button class="tbtn" id="btn-start">はじめから</button>
+      <button class="tbtn" id="btn-continue" style="display:none;">つづきから</button>
+      <button id="btn-bgm" title="音楽 ON/OFF">♪</button>
+      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ SLICE v0.1</p>
+    </div>
+    <div id="gate-note">♪ 音楽が始まりました。もう一度ボタンを押すと始まります</div>
+  </section>
+
+  <!-- ADV -->
+  <section id="screen-adv" class="screen">
+    <img id="adv-bg" src="assets/bg-grand-hall.png" alt="">
+    <div id="adv-top">
+      <span class="chip" id="adv-chapter">CHAPTER 1 : SCENE 1</span>
+      <span class="chip light" id="adv-status">聴音 Lv.0</span>
+    </div>
+    <div id="adv-bottom">
+      <div id="adv-box">
+        <span id="adv-speaker">ミコ</span>
+        <p id="adv-text"></p>
+        <div id="adv-choices">
+          <button class="choice a" id="choice-a"></button>
+          <button class="choice b" id="choice-b"></button>
+        </div>
+        <div id="adv-next">▼</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="screen-practice" class="screen">
+    <div id="practice-stage">
+      <img src="assets/bg-dome.png" alt="">
+      <span class="chip">SECTION PRACTICE ― ピッチ合わせ</span>
+      <div id="wave-wrap"><canvas id="wave" width="220" height="46"></canvas></div>
+    </div>
+    <div id="panel">
+      <div class="meter-box">
+        <h3>PITCH METER （針が TUNED 帯に入ると合います）</h3>
+        <svg id="vu" viewBox="0 0 260 130">
+          <path d="M20 115 A110 110 0 0 1 240 115" fill="#f7efdc" stroke="#2B2A29" stroke-width="2.5"/>
+          <path d="M118 22 A110 110 0 0 1 142 22" fill="none" stroke="#1F6E78" stroke-width="13"/>
+          <text x="130" y="52" text-anchor="middle" font-size="12" font-weight="900" fill="#1F6E78">TUNED</text>
+          <text x="34" y="112" font-size="11" font-weight="700">-50</text>
+          <text x="126" y="34" font-size="11" font-weight="700">0</text>
+          <text x="216" y="112" font-size="11" font-weight="700">+50</text>
+          <line id="needle" x1="130" y1="112" x2="130" y2="26" stroke="#D95B30" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="130" cy="112" r="8" fill="#2B2A29"/>
+        </svg>
+        <p class="small">ダイヤルを回して、ミコの音をレンの基準音に合わせてください</p>
+      </div>
+      <div class="dial-box">
+        <h3>PITCH （抜差管）</h3>
+        <div id="dial"><div id="dial-pointer"></div><div id="dial-cap"></div></div>
+        <div class="dial-btns">
+          <button id="btn-minus" aria-label="ピッチを下げる">−0.5</button>
+          <button id="btn-plus" aria-label="ピッチを上げる">＋0.5</button>
+        </div>
+      </div>
+      <div class="read-box">
+        <div class="read-card">
+          <h3>BEAT FREQUENCY （うなり）</h3>
+          <div id="tube-row">
+            <div><div id="beat-val">― Hz</div><p class="small">0.0 Hz で うなりが消えます</p></div>
+            <div style="margin-left:auto; text-align:center;">
+              <div id="tube"><div id="tube-glow"></div></div>
+              <div id="tube-label">HARMONY TUBE</div>
+            </div>
+          </div>
+        </div>
+        <button id="btn-listen">音を鳴らす (AUDIO)</button>
+        <p id="practice-msg">レンのロングトーンとミコの音が重なっています。うなりの速さを聴きながらダイヤルを回してください。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result" class="screen">
+    <div id="result-card">
+      <h2>CHAPTER 1 ― シーン2 クリア</h2>
+      <p class="small">縦切り試作 v0.1 の範囲はここまでです（シーン1〜2＋ピッチ合わせ）</p>
+      <p id="ren-line">橘 レン「……今の、覚えたか。悪くない耳をしてる。」</p>
+      <p id="result-note"><strong>聴音が Lv.1 に上がりました。</strong>同じ合奏フレーズを、耳が育つ前（ティア0）と育ったあと（ティア1）で聴き比べてください。ティア1はピッチの揺れとうなりが減り、倍音と残響が増えています。これが本作の売りの検証ポイントです。</p>
+      <div class="cmp-row">
+        <button class="cmp t0" id="btn-tier0">ティア0で聴く （入部直後）</button>
+        <button class="cmp t1" id="btn-tier1">ティア1で聴く （今の耳）</button>
+      </div>
+      <p class="small">進行は自動保存されました（brass_orbit_64_save_v1）。タイトルに戻ると「つづきから」が出ます。</p>
+      <button id="btn-to-title">タイトルへ戻る</button>
+    </div>
+  </section>
+
+</div>
+<script>
+'use strict';
+/* ================= SAVE ================= */
+const SAVE_KEY = 'brass_orbit_64_save_v1';
+let save = null;
+try { save = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(e){ save = null; }
+let state = { choton: (save && save.choton) || 0, tier: (save && save.tier) || 0, clearedSlice: !!(save && save.clearedSlice), bgmOff: !!(save && save.bgmOff) };
+function persist(){
+  save = { choton: state.choton, tier: state.tier, clearedSlice: state.clearedSlice, bgmOff: state.bgmOff,
+           chapter: 1, scene: state.clearedSlice ? 3 : 2, sora_bond: 0, resonanceCapFlags: [], bestResonance: {}, clearedChapters: [] };
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){}
+  refreshTitle();
+}
+
+/* ================= AUDIO ================= */
+let actx = null, master = null, bgmNodes = [], practiceNodes = null, cmpNodes = [];
+function ensureCtx(){
+  if (!actx){ const AC = window.AudioContext || window.webkitAudioContext; actx = new AC(); master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination); }
+  if (actx.state === 'suspended') actx.resume();
+}
+function clickSE(freq){
+  if (!actx || state.bgmOff) return;
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+  o.type = 'triangle'; o.frequency.setValueAtTime(freq || 760, t); o.frequency.exponentialRampToValueAtTime(150, t + 0.045);
+  g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.055);
+}
+function successChime(){
+  if (!actx || state.bgmOff) return;
+  [466.16, 698.46, 932.33].forEach((f, i) => {
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.07;
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.13, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.95);
+  });
+}
+/* Brass voice builder (filter in chain) */
+function makeVoice(freq, tier, gainVal){
+  const out = actx.createGain(); out.gain.value = 0; out.connect(master);
+  if (tier >= 1){ const wet = actx.createGain(); wet.gain.value = 0.30; out.connect(wet); wet.connect(getVerb()); }
+  const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = tier === 0 ? 820 : 1800; f.Q.value = 1.1; f.connect(out);
+  const spread = tier === 0 ? 15 : 2.5, det = (Math.random() * 2 - 1) * spread;
+  const oscs = [];
+  [['sawtooth',1,0.46],['triangle',1,0.40],['sine',2, tier >= 1 ? 0.15 : 0.0]].forEach(([ty, m, gv]) => {
+    if (gv === 0) return;
+    const o = actx.createOscillator(); o.type = ty; o.frequency.value = freq * m; o.detune.value = det;
+    const og = actx.createGain(); og.gain.value = gv; o.connect(og); og.connect(f); o.start(); oscs.push(o);
+  });
+  let vib = null;
+  if (tier === 0){ vib = actx.createOscillator(); const lg = actx.createGain(); vib.frequency.value = 4.8; lg.gain.value = 8; vib.connect(lg); oscs.forEach(o => lg.connect(o.detune)); vib.start(); }
+  return { oscs, out, base: gainVal, vib };
+}
+function stopVoices(list){
+  if (!list) return;
+  const t = actx ? actx.currentTime : 0;
+  list.forEach(v => { try { v.out.gain.cancelScheduledValues(t); v.out.gain.setValueAtTime(v.out.gain.value, t); v.out.gain.linearRampToValueAtTime(0.0001, t + 0.12); v.oscs.forEach(o => o.stop(t + 0.15)); if (v.vib) v.vib.stop(t + 0.15); } catch(e){} });
+}
+function startVoices(list){ const t = actx.currentTime; list.forEach(v => { v.out.gain.cancelScheduledValues(t); v.out.gain.setValueAtTime(0.0001, t); v.out.gain.linearRampToValueAtTime(v.base, t + 0.35); }); }
+
+/* Title BGM: gentle Bb-major ensemble pad from score data (no recording), tier = current ear tier */
+const PAD = [116.54, 174.61, 233.08, 293.66, 349.23]; /* Bb2 F3 Bb3 D4 F4 */
+function startTitleBgm(){
+  if (!actx || state.bgmOff || bgmNodes.length) return;
+  bgmNodes = PAD.map((fq, i) => makeVoice(fq, state.tier, i < 2 ? 0.055 : 0.042));
+  startVoices(bgmNodes);
+}
+function stopTitleBgm(){ stopVoices(bgmNodes); bgmNodes = []; }
+
+/* Ensemble comparison phrase: Bb - Eb - F - Bb chords, played with a given tier */
+function playCompare(tier){
+  ensureCtx(); if (state.bgmOff) return;
+  stopVoices(cmpNodes); cmpNodes = [];
+  const chords = [[116.54,146.83,174.61,233.08],[155.56,196.00,233.08,311.13],[174.61,220.00,261.63,349.23],[116.54,146.83,174.61,233.08]];
+  chords.forEach((ch, ci) => {
+    setTimeout(() => { stopVoices(cmpNodes); cmpNodes = ch.map(fq => makeVoice(fq, tier, 0.075)); startVoices(cmpNodes); }, ci * 1150);
+  });
+  setTimeout(() => { stopVoices(cmpNodes); cmpNodes = []; }, chords.length * 1150 + 500);
+}
+
+/* ================= SCREENS ================= */
+const $ = id => document.getElementById(id);
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  if (id !== 'screen-title') stopTitleBgm();
+}
+function refreshTitle(){
+  const has = !!save;
+  $('btn-continue').style.display = has ? '' : 'none';
+  $('btn-bgm').textContent = state.bgmOff ? '♪̸' : '♪';
+  $('btn-bgm').style.opacity = state.bgmOff ? 0.45 : 1;
+}
+
+/* ---- Title gate: BGM on -> first tap anywhere = music only ---- */
+let gatePassed = false;
+$('screen-title').addEventListener('click', e => {
+  if (e.target === $('btn-bgm')) return;
+  ensureCtx();
+  if (state.bgmOff) { gatePassed = true; return; }
+  if (!gatePassed){
+    gatePassed = true; startTitleBgm();
+    $('gate-note').style.display = 'block';
+    setTimeout(() => $('gate-note').style.display = 'none', 2600);
+    if (e.target.closest('button')) e.stopPropagation(), e.preventDefault();
+  }
+}, true);
+$('btn-bgm').addEventListener('click', e => {
+  e.stopPropagation(); ensureCtx();
+  state.bgmOff = !state.bgmOff;
+  if (state.bgmOff){ stopTitleBgm(); gatePassed = false; } else if (actx){ startTitleBgm(); gatePassed = true; }
+  persist();
+});
+$('btn-start').addEventListener('click', () => {
+  ensureCtx(); clickSE(860);
+  const begin = () => { state.choton = 0; state.tier = 0; state.clearedSlice = false; persist(); startAdv(0); };
+  if (save){
+    if (!confirm('セーブデータがあります。\n「はじめから」を選ぶとセーブデータが消えます。よろしいですか？（1/3）')) return;
+    if (!confirm('本当にセーブデータを消して、はじめから始めますか？（2/3）')) return;
+    if (!confirm('最後の確認です。セーブデータを消去します。（3/3）')) return;
+    try { localStorage.removeItem(SAVE_KEY); } catch(e){} save = null;
+  }
+  begin();
+});
+$('btn-continue').addEventListener('click', () => {
+  ensureCtx(); clickSE(860);
+  if (state.clearedSlice) show('screen-result'); else startAdv(state.tier >= 1 ? 1 : 0, true);
+});
+
+/* ================= ADV ================= */
+const SCENES = [
+  { id:'CHAPTER 1 : SCENE 1', bg:'assets/bg-grand-hall.png', lines:[
+    { sp:'場面', narr:true, tx:'新入生30人弱が壁際に整列し、2・3年生60人のチューニングから基礎合奏を、初めて聴く。分厚く澄み渡るB♭の和音に、画面が少し震える。窓の外ではモノレールが滑っていく。' },
+    { sp:'ミコ', tx:'「小学校の鼓笛隊とは、音の“質量”が違った。壁の木のパネルが、足の裏からビリビリ震えてくる。」' },
+    { sp:'ソラ', tx:'「……ミコ、今のだれかスピーカーで流してるんじゃないよな？」' },
+    { sp:'ミコ', tx:'「ううん、みんな生音……！ すごい、音が見えそうなくらい綺麗……。」' },
+    { sp:'黒崎', tx:'「……本日の調整、以上。1年は各パートのブースへ移動。3年は“いつもの”を始めろ。」' },
+  ], choice:{ a:'「圧倒された……私もあの中に入りたい！」', b:'「私の音、あそこに混ぜたら絶対バレちゃう……」' } },
+  { id:'CHAPTER 1 : SCENE 2', bg:'assets/bg-dome.png', lines:[
+    { sp:'場面', narr:true, tx:'トランペット・パート練習室。木目調の防音ブース。橘レンによる、1年生への最初の「メソッド」伝授。' },
+    { sp:'橘 レン', tx:'「いいか、アストロでは全体合奏で基礎は教わらない。黒崎先生が見るのは“設計図”だけだ。音をどう作るかは、ここで代々渡してきたやり方で覚える。」' },
+    { sp:'ミコ', tx:'「は、はい！ あの、楽譜の読み方からとか……」' },
+    { sp:'橘 レン', tx:'「まずは耳からだ。譜面はあとでいい。俺のロングトーンを、目をつむって5秒聴け。」' },
+    { sp:'橘 レン', tx:'「今の俺の音と、お前の音。重ねたときに『ウォンウォン』って波打って聴こえるか？」' },
+    { sp:'ミコ', tx:'「あ……本当だ、なんか揺れてる……！」' },
+    { sp:'橘 レン', tx:'「それが“うなり”だ。まずはそれを聴き分けられるようになれ。ほら、抜差管を1ミリだけ動かして、揺れが消える場所を探せ。」' },
+  ], toPractice:true },
+];
+let advScene = 0, advIdx = 0, typing = null;
+function startAdv(sceneIdx, resume){
+  advScene = sceneIdx; advIdx = 0; show('screen-adv'); renderLine();
+}
+function renderLine(){
+  const sc = SCENES[advScene], line = sc.lines[advIdx];
+  $('adv-bg').src = sc.bg; $('adv-chapter').textContent = sc.id;
+  $('adv-status').textContent = '聴音 Lv.' + state.tier;
+  const sp = $('adv-speaker'); sp.textContent = line.sp; sp.className = line.narr ? 'narr' : ''; sp.id = 'adv-speaker';
+  const el = $('adv-text'); clearInterval(typing); el.textContent = '';
+  let i = 0; typing = setInterval(() => { el.textContent += line.tx[i++]; if (i >= line.tx.length) clearInterval(typing); }, 24);
+  const isLast = advIdx === sc.lines.length - 1;
+  $('adv-choices').className = (isLast && sc.choice) ? 'show' : '';
+  $('adv-next').style.visibility = (isLast && sc.choice) ? 'hidden' : 'visible';
+  if (isLast && sc.choice){ $('choice-a').textContent = 'A．' + sc.choice.a; $('choice-b').textContent = 'B．' + sc.choice.b; }
+}
+$('adv-box').addEventListener('click', () => {
+  ensureCtx(); clickSE(700);
+  const sc = SCENES[advScene];
+  if (advIdx < sc.lines.length - 1){ advIdx++; renderLine(); return; }
+  if (sc.choice) return;               /* must choose */
+  if (sc.toPractice){ startPractice(); }
+});
+function choose(){
+  ensureCtx(); clickSE(920);
+  state.choton += 1;                    /* 熱意／聴音意識はどちらも聴音へ統合（仕様 v0.1） */
+  persist(); startAdv(1);
+}
+$('choice-a').addEventListener('click', e => { e.stopPropagation(); choose(); });
+$('choice-b').addEventListener('click', e => { e.stopPropagation(); choose(); });
+
+/* ================= PRACTICE (pitch matching) ================= */
+const REF = 466.16;                     /* Ren: Bb4 */
+let targetOffset = 9.0;                 /* Hz, Miko's initial detune (randomised sign) */
+let dialHz = 0.0;                       /* player correction -15..+15 */
+let playing = false, rafId = null, holdStart = null, solved = false;
+function beatHz(){ return Math.abs((REF + targetOffset + dialHz) - REF); }
+function startPractice(){
+  show('screen-practice'); solved = false; holdStart = null;
+  targetOffset = (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 5);
+  dialHz = 0; setDial(0); updatePractice();
+  $('practice-msg').textContent = 'レンのロングトーンとミコの音が重なっています。うなりの速さを聴きながらダイヤルを回してください。';
+}
+function setDial(deg){ $('dial-pointer').style.transform = 'translate(-50%,-100%) rotate(' + deg + 'deg)'; }
+function dialDeg(){ return (dialHz / 15) * 135; }
+function updatePractice(){
+  const b = beatHz();
+  $('beat-val').textContent = playing || true ? b.toFixed(1) + ' Hz' : '― Hz';
+  const cents = 1200 * Math.log2((REF + targetOffset + dialHz) / REF);
+  const ang = Math.max(-52, Math.min(52, cents * 1.1));
+  $('needle').setAttribute('transform', 'rotate(' + ang + ' 130 112)');
+  const tuned = b <= 0.6;
+  $('tube').className = tuned ? 'on' : ''; $('tube').id = 'tube';
+  if (playing && practiceNodes){
+    const miko = practiceNodes[1];
+    miko.oscs.forEach(o => { o.frequency.value = (o._mult || 1) * (REF + targetOffset + dialHz); });
+  }
+  if (tuned && playing && !solved){
+    if (!holdStart) holdStart = performance.now();
+    if (performance.now() - holdStart > 900){ solved = true; onSolved(); }
+  } else holdStart = null;
+  drawWave(b);
+}
+function drawWave(b){
+  const c = $('wave'), ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+  ctx.strokeStyle = '#1F6E78'; ctx.lineWidth = 2.5; ctx.beginPath();
+  const amp = Math.min(16, 3 + b * 1.6), wob = Math.max(0.6, b);
+  for (let x = 0; x < c.width; x++){
+    const y = c.height/2 + Math.sin(x * 0.11) * amp * Math.sin(x * 0.012 * wob + performance.now()*0.002);
+    x === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+function loop(){ updatePractice(); if (!solved) rafId = requestAnimationFrame(loop); }
+$('btn-listen').addEventListener('click', () => {
+  ensureCtx(); clickSE(660);
+  if (playing){ stopVoices(practiceNodes); practiceNodes = null; playing = false; $('btn-listen').textContent = '音を鳴らす (AUDIO)'; cancelAnimationFrame(rafId); return; }
+  const ren = makeVoice(REF, 1, 0.16);
+  const miko = makeVoice(REF + targetOffset + dialHz, 0, 0.16);
+  miko.oscs.forEach(o => { o._mult = o.frequency.value / (REF + targetOffset + dialHz); });
+  const horn = makeVoice(349.23, 1, 0.07), bass = makeVoice(116.54, 1, 0.09);
+  practiceNodes = [ren, miko, horn, bass]; startVoices(practiceNodes);
+  playing = true; $('btn-listen').textContent = '音を止める (STOP)'; loop();
+});
+/* rotary dial: drag around centre */
+(function(){
+  const dial = $('dial'); let dragging = false;
+  function angleFromEvent(e){
+    const r = dial.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+    const pt = e.touches ? e.touches[0] : e;
+    return Math.atan2(pt.clientY - cy, pt.clientX - cx) * 180 / Math.PI + 90;
+  }
+  let lastAng = null;
+  function move(e){
+    if (!dragging) return;
+    const a = angleFromEvent(e); let d = a - lastAng;
+    if (d > 180) d -= 360; if (d < -180) d += 360; lastAng = a;
+    dialHz = Math.max(-15, Math.min(15, Math.round((dialHz + d * 0.06) * 10) / 10));
+    setDial(dialDeg()); updatePractice(); e.preventDefault();
+  }
+  dial.addEventListener('pointerdown', e => { dragging = true; lastAng = angleFromEvent(e); dial.setPointerCapture(e.pointerId); });
+  dial.addEventListener('pointermove', move);
+  dial.addEventListener('pointerup', () => dragging = false);
+  dial.addEventListener('touchend', () => { ensureCtx(); }, { passive:true });
+})();
+$('btn-minus').addEventListener('click', () => { ensureCtx(); clickSE(600); dialHz = Math.max(-15, Math.round((dialHz - 0.5) * 10) / 10); setDial(dialDeg()); updatePractice(); });
+$('btn-plus').addEventListener('click', () => { ensureCtx(); clickSE(600); dialHz = Math.min(15, Math.round((dialHz + 0.5) * 10) / 10); setDial(dialDeg()); updatePractice(); });
+function onSolved(){
+  successChime();
+  stopVoices(practiceNodes); practiceNodes = null; playing = false; $('btn-listen').textContent = '音を鳴らす (AUDIO)';
+  state.choton += 2; state.tier = 1; state.clearedSlice = true; persist();
+  setTimeout(() => show('screen-result'), 650);
+}
+
+/* ================= RESULT ================= */
+$('btn-tier0').addEventListener('click', () => { ensureCtx(); clickSE(700); playCompare(0); });
+$('btn-tier1').addEventListener('click', () => { ensureCtx(); clickSE(700); playCompare(1); });
+$('btn-to-title').addEventListener('click', () => { ensureCtx(); clickSE(860); stopVoices(cmpNodes); cmpNodes = []; gatePassed = state.bgmOff ? true : gatePassed; show('screen-title'); refreshTitle(); });
+
+refreshTitle();
+</script>
+</body>
+</html>
