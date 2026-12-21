@@ -124,7 +124,7 @@ button{font-family:inherit; cursor:pointer;}
       <button class="tbtn" id="btn-start">はじめから</button>
       <button class="tbtn" id="btn-continue" style="display:none;">つづきから</button>
       <button id="btn-bgm" title="音楽 ON/OFF">♪</button>
-      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.3</p>
+      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.4</p>
     </div>
     <div id="gate-note">♪ 音楽が始まりました。もう一度ボタンを押すと始まります</div>
   </section>
@@ -267,7 +267,7 @@ $('btn-continue').addEventListener('click', () => { ensureCtx(); clickSE(860); i
 /* ============ SCENE DATA (シナリオ集が正本) ============ */
 const N = tx => ({ sp:'場面', narr:true, tx });
 const SCENES = [
-{ ch:1, no:1, title:'ガラスドームの洗礼', bg:'assets/bg-grand-hall.png', lines:[
+{ ch:1, no:1, title:'ガラスドームの洗礼', bg:'assets/bg-firstyears.jpg', lines:[
   N('新入生30人弱が壁際に整列し、2・3年生60人のチューニングから基礎合奏を、初めて聴く。分厚く澄み渡るB♭の和音に、画面が少し震える。窓の外ではモノレールが滑っていく。'),
   { sp:'ミコ', tx:'「小学校の鼓笛隊とは、音の“質量”が違った。壁の木のパネルが、足の裏からビリビリ震えてくる。」' },
   { sp:'ソラ', tx:'「……ミコ、今のだれかスピーカーで流してるんじゃないよな？」' },
@@ -306,7 +306,7 @@ const SCENES = [
   { sp:'ミコ', tx:'「うん、分かってたけど……。やっぱり、ちょっと悔しいね。」' },
   { sp:'橘 レン', tx:'「落ち込むな。A編成の50人だけがアストロの音じゃない。お前たちが運んで、調律して、客席で聴く“耳”が、次の年のA編成を作る。」' } ],
   choice:{ a:'「サポートとして、誰よりも先輩たちの音を聴き込みます！」', b:'「いつか絶対に、この名簿に名前を載せてみせます」', ea:{ choton:2 }, eb:{ choton:2 } } },
-{ ch:2, no:2, title:'合同演奏会・辺境のサックス吹き', bg:'assets/bg-outdoor.png', lines:[
+{ ch:2, no:2, title:'合同演奏会・辺境のサックス吹き', bg:'assets/bg-smallband.jpg', lines:[
   N('宇宙港近くの旧式野外ステージ。アストロ学園の演奏後、部員わずか8人の弱小校が登場。2年生の白井カイトがアルトサックスのソロを吹き放つ。'),
   { sp:'ミコ', tx:'「……え？ 音が出た瞬間、空気の匂いが変わった。」' },
   { sp:'ソラ', tx:'「なんだあれ……うなりもピッチのズレもめちゃくちゃなのに、なんであんなにゾワッとするんだ……！？」' },
@@ -359,7 +359,7 @@ const SCENES = [
   { sp:'ミコ', tx:'「たった一年前、ここに座る先輩たちの背中が、宇宙の果てくらい遠く見えた。でも今、私の隣にはソラがいて、この席からはホール全体の響きがよく見える。」' },
   { sp:'ソラ', tx:'「……行くぞ、ミコ。俺たちの音で、先輩たちを送り出そう。」' } ],
   game:{ type:'legacy', label:'レガシー・ハーモニー ― 引き継ぎ式' } },
-{ ch:4, no:3, title:'エンディング', bg:'assets/bg-dome.png', lines:[
+{ ch:4, no:3, title:'エンディング', bg:'assets/bg-firstyears.jpg', lines:[
   N('翌年・4月のパートブース。春の光。新2年生になったミコとソラ。目の前には緊張する新1年生たちが座っている。'),
   { sp:'新1年生', tx:'「あ、あの……！ 楽譜の読み方からとか……」' },
   { sp:'ミコ', tx:'「まずは耳からだ。譜面はあとでいい。……私のロングトーンを、目をつむって5秒聴いて。」' },
