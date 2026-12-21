@@ -44,7 +44,10 @@ button{font-family:inherit; cursor:pointer;}
 .chip{background:var(--teal); color:var(--ivory); border:2px solid var(--charcoal); border-radius:10px; padding:5px 12px;
   font-weight:800; font-size:clamp(11px,1.5vw,14px); box-shadow:2px 2px 0 var(--charcoal);}
 .chip.light{background:var(--ivory); color:var(--charcoal);}
-#adv-bottom{position:relative; z-index:2; margin-top:auto; padding:0 20px 18px;}
+#adv-bottom{position:relative; z-index:2; margin-top:auto; padding:0 20px 18px; display:flex; align-items:flex-end; gap:10px;}
+#adv-box{flex:1;}
+#adv-char{display:none; height:min(430px,58vh); max-width:34%; object-fit:contain; object-position:bottom; filter:drop-shadow(3px 3px 0 rgba(43,42,41,.35));}
+#adv-char.show{display:block;}
 #adv-box{background:var(--ivory); border:3px solid var(--charcoal); border-radius:16px; box-shadow:4px 4px 0 var(--charcoal);
   padding:14px 18px 12px; cursor:pointer;}
 #adv-speaker{display:inline-block; background:var(--teal); color:var(--ivory); font-weight:800; font-size:clamp(12px,1.6vw,15px);
@@ -121,7 +124,7 @@ button{font-family:inherit; cursor:pointer;}
       <button class="tbtn" id="btn-start">はじめから</button>
       <button class="tbtn" id="btn-continue" style="display:none;">つづきから</button>
       <button id="btn-bgm" title="音楽 ON/OFF">♪</button>
-      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.0</p>
+      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.1</p>
     </div>
     <div id="gate-note">♪ 音楽が始まりました。もう一度ボタンを押すと始まります</div>
   </section>
@@ -133,6 +136,7 @@ button{font-family:inherit; cursor:pointer;}
       <span class="chip light" id="adv-status">聴音 Lv.0</span>
     </div>
     <div id="adv-bottom">
+      <img id="adv-char" src="" alt="">
       <div id="adv-box">
         <span id="adv-speaker">ミコ</span>
         <p id="adv-text"></p>
@@ -273,7 +277,7 @@ const SCENES = [
   { sp:'橘 レン', tx:'「それが“うなり”だ。まずはそれを聴き分けられるようになれ。ほら、抜差管を1ミリだけ動かして、揺れが消える場所を探せ。」' } ],
   game:{ type:'pitch', band:0.6, label:'ピッチ合わせ ― チュートリアル' },
   after:[ { sp:'橘 レン', tx:'「……今の、覚えたか。悪くない耳をしてる。」' } ] },
-{ ch:1, no:3, title:'放課後のオープンリール', bg:'assets/bg-dome.png', lines:[
+{ ch:1, no:3, title:'放課後のオープンリール', bg:'assets/bg-corridor.jpg', lines:[
   N('廊下の窓際。夕暮れの宇宙港が見える。練習後、自分の音がうまくハマらず落ち込むホルンのソラと遭遇。'),
   { sp:'ソラ', tx:'「ミコ、聞いた？ 隣のブースの3年生、俺より10倍くらいデカい音なのに、全然うるさくないんだよな。逆に俺の弱々しい音の方が、合奏で変に浮いてる気がする……。」' },
   { sp:'ミコ', tx:'「分かる……。でもさ、さっきレン先輩に言われたの。“まずは先輩の良い音に毎日浸れ。耳が勝手に育つから”って。」' },
@@ -289,7 +293,7 @@ const SCENES = [
   after:[ { sp:'ミコ', tx:'「消えた。私の音と、ソラの音と、先輩たちの音の“境界線”が、ふっと消えて、もっと大きな一つの響きになった。」' },
           { sp:'橘 レン', tx:'「……1年。今日はお前たちの音、少しだけ“アストロの色”がしたぞ。」' } ],
   result:{ title:'CHAPTER 1 CLEAR', line:'初めての合奏が終わりました。' } },
-{ ch:2, no:1, title:'コンクール・メンバー発表', bg:'assets/bg-grand-hall.png', lines:[
+{ ch:2, no:1, title:'コンクール・メンバー発表', bg:'assets/bg-lobby.jpg', lines:[
   N('講堂ロビー。夏の地区大会に向けたメンバー表（A編成50人）が発表される。1年生のミコ・ソラはサポートメンバー。'),
   { sp:'ソラ', tx:'「……まあ、当然か。俺たち入ってまだ2ヶ月だし。」' },
   { sp:'ミコ', tx:'「うん、分かってたけど……。やっぱり、ちょっと悔しいね。」' },
@@ -320,7 +324,7 @@ const SCENES = [
   { sp:'ミコ', tx:'「レン先輩……！」' },
   { sp:'橘 レン', tx:'「全国大会のサブメンバー……いや、第3曲目のファンファーレだけ、お前に任せる。俺たちの後ろから、お前の“10点”をぶつけてみろ。」' } ],
   choice:{ a:'「はい！ 伝統の音に、私の音を乗せます！」', b:'「ソラにも聴かせたいです。一緒にここまで来たから」', ea:{ flag:'cap_ch3', choton:1 }, eb:{ flag:'sora_bond', choton:1 } } },
-{ ch:3, no:2, title:'全国大会・舞台袖', bg:'assets/bg-grand-hall.png', lines:[
+{ ch:3, no:2, title:'全国大会・舞台袖', bg:'assets/bg-backstage.jpg', lines:[
   N('宇宙港中央ホール・舞台袖。'),
   { sp:'白井 カイト', tx:'「……よお、アストロの1年。お前もステージ立つんだってな。」' },
   { sp:'ミコ', tx:'「カイトくん！ さっきの演奏、客席まで聞こえてきたよ。やっぱりすごかった。」' },
@@ -330,7 +334,7 @@ const SCENES = [
   { sp:'黒崎', tx:'「……聴け。そして、放て。」' } ],
   game:{ type:'grand', label:'グランド・レゾナンス ― 全国大会本番' },
   after:[ { sp:'ミコ', tx:'「怖くなかった。後ろに、レン先輩たちが作った揺るがない響きがあるから。私はただ、その真っ直ぐな軌道（オービット）の上を、思いっきり飛ぶだけだった。」' } ] },
-{ ch:3, no:4, title:'結果発表と、最後の夕焼け', bg:'assets/bg-outdoor.png', lines:[
+{ ch:3, no:4, title:'結果発表と、最後の夕焼け', bg:'assets/bg-terrace.jpg', lines:[
   N('ホール外のテラス（夕暮れ）。見事「全国大会・金賞」を受賞。'),
   { sp:'ソラ', tx:'「……本当に、金賞だ……！ ミコ、俺たち、ここにいていいんだな……！」' },
   { sp:'ミコ', tx:'「うん……！ レン先輩、ありがとうございました！」' },
@@ -368,6 +372,12 @@ function startScene(i){
   show('screen-adv'); renderLine();
 }
 function sceneDef(){ return SCENES[cur]; }
+const CHAR = { 'ミコ':'assets/char-miko-normal.png', 'ソラ':'assets/char-sora-normal.png', '橘 レン':'assets/char-ren-normal.png',
+  '黒崎':'assets/char-kurozaki.png', '白井 カイト':'assets/char-kaito.png', '新1年生':'assets/char-freshman.png' };
+const CHAR_EXPR = { '10:ミコ':'assets/char-miko-determined.png', '13:ミコ':'assets/char-miko-determined.png', '14:ミコ':'assets/char-miko-determined.png',
+  '11:橘 レン':'assets/char-ren-smile.png', '12:橘 レン':'assets/char-ren-smile.png',
+  '2:ソラ':'assets/char-sora-down.png', '4:ソラ':'assets/char-sora-down.png' };
+function charFor(line){ if (line.narr) return null; return CHAR_EXPR[cur + ':' + line.sp] || CHAR[line.sp] || null; }
 function renderLine(){
   const sc = sceneDef();
   const lines = phase === 'after' ? (sc.after || []) : sc.lines;
@@ -375,7 +385,9 @@ function renderLine(){
   $('adv-bg').src = sc.bg;
   $('adv-chapter').textContent = 'CHAPTER ' + sc.ch + ' : SCENE ' + sc.no + ' ― ' + sc.title;
   $('adv-status').textContent = '聴音 Lv.' + tier() + (S.flags.sora_bond ? ' ・ ソラとの絆' : '');
-  const sp = $('adv-speaker'); sp.textContent = line.sp; sp.className = line.narr ? 'narr' : ''; sp.id = 'adv-speaker';
+  const sp = $('adv-speaker'); sp.textContent = line.sp;
+  const chImg = charFor(line); const chEl = $('adv-char');
+  if (chImg){ chEl.src = chImg; chEl.className = 'show'; chEl.id = 'adv-char'; } else { chEl.removeAttribute('src'); chEl.className = ''; chEl.id = 'adv-char'; } sp.className = line.narr ? 'narr' : ''; sp.id = 'adv-speaker';
   const el = $('adv-text'); clearInterval(typing); el.textContent = '';
   let i = 0; typing = setInterval(() => { el.textContent += line.tx[i++]; if (i >= line.tx.length) clearInterval(typing); }, 22);
   const isLast = lineIdx === lines.length - 1;
