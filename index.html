@@ -124,7 +124,7 @@ button{font-family:inherit; cursor:pointer;}
       <button class="tbtn" id="btn-start">はじめから</button>
       <button class="tbtn" id="btn-continue" style="display:none;">つづきから</button>
       <button id="btn-bgm" title="音楽 ON/OFF">♪</button>
-      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.2</p>
+      <p id="title-ver">MID-CENTURY RETRO-FUTURE SERIES ・ v1.3</p>
     </div>
     <div id="gate-note">♪ 音楽が始まりました。もう一度ボタンを押すと始まります</div>
   </section>
@@ -209,12 +209,12 @@ function chime(){ if (!actx || S.bgmOff) return; [466.16, 698.46, 932.33].forEac
   o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.001, t);
   g.gain.linearRampToValueAtTime(0.12, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
   o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.95); }); }
-function getVerb(){ if (verb) return verb; const len = Math.floor(actx.sampleRate * 1.6), buf = actx.createBuffer(2, len, actx.sampleRate);
+function getVerb(){ if (verb) return verb; const len = Math.floor(actx.sampleRate * 2.4), buf = actx.createBuffer(2, len, actx.sampleRate);
   for (let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
   verb = actx.createConvolver(); verb.buffer = buf; const g = actx.createGain(); g.gain.value = 0.5; verb.connect(g); g.connect(master); return verb; }
 function makeVoice(freq, tr, gainVal, forceDetune){
   const out = actx.createGain(); out.gain.value = 0; out.connect(master);
-  if (tr >= 1){ const wet = actx.createGain(); wet.gain.value = 0.30; out.connect(wet); wet.connect(getVerb()); }
+  if (tr >= 1){ const wet = actx.createGain(); wet.gain.value = 0.34; out.connect(wet); wet.connect(getVerb()); }
   const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = tr === 0 ? 820 : tr === 1 ? 1500 : 1900; f.Q.value = 1.1; f.connect(out);
   const spread = tr === 0 ? 15 : tr === 1 ? 6 : 2.5;
   const det = forceDetune != null ? forceDetune : (Math.random() * 2 - 1) * spread;
@@ -231,11 +231,18 @@ function stopVoices(list){ if (!list || !actx) return; const t = actx.currentTim
 function startVoices(list){ const t = actx.currentTime; list.forEach(v => { v.out.gain.cancelScheduledValues(t); v.out.gain.setValueAtTime(0.0001, t); v.out.gain.linearRampToValueAtTime(v.base, t + 0.35); }); }
 function setVoiceGain(v, gv){ if (!actx) return; v.base = gv; v.out.gain.setTargetAtTime(gv, actx.currentTime, 0.08); }
 const PAD = [116.54, 174.61, 233.08, 293.66, 349.23];
-function startTitleBgm(){ if (!actx || S.bgmOff || bgmNodes.length) return; bgmNodes = PAD.map((fq, i) => makeVoice(fq, tier(), i < 2 ? 0.05 : 0.038)); startVoices(bgmNodes); }
+function startTitleBgm(){ if (!actx || S.bgmOff || bgmNodes.length) return; const tr = tier(); bgmNodes = PAD.map((fq, i) => makeVoice(fq, tr, i < 2 ? 0.05 : 0.038)); if (tr >= 1) bgmNodes.push(makeVoice(PAD[PAD.length - 1] * 2, tr, 0.05)); startVoices(bgmNodes); }
 function stopTitleBgm(){ stopVoices(bgmNodes); bgmNodes = []; }
 function playPhrase(tr){ ensureCtx(); if (S.bgmOff) return; stopVoices(cmpNodes); cmpNodes = [];
   const chords = [[116.54,146.83,174.61,233.08],[155.56,196.00,233.08,311.13],[174.61,220.00,261.63,349.23],[116.54,146.83,174.61,233.08]];
-  chords.forEach((ch, ci) => setTimeout(() => { stopVoices(cmpNodes); cmpNodes = ch.map(fq => makeVoice(fq, tr, 0.075)); startVoices(cmpNodes); }, ci * 1150));
+  const CURVE = [0.82, 1.02, 1.15, 0.90];
+  chords.forEach((ch, ci) => setTimeout(() => { stopVoices(cmpNodes);
+    cmpNodes = ch.map((fq, vi) => { let g = 0.075 * CURVE[ci];
+      if ((vi === 1 || vi === 2) && ci === 2) g *= 1.22;
+      if ((vi === 1 || vi === 2) && ci === 3) g *= 0.85;
+      return makeVoice(fq, tr, g); });
+    if (tr >= 1 && ci >= 1) cmpNodes.push(makeVoice(ch[ch.length - 1] * 2, tr, 0.05 * CURVE[ci]));
+    startVoices(cmpNodes); }, ci * 1150));
   setTimeout(() => { stopVoices(cmpNodes); cmpNodes = []; }, chords.length * 1150 + 600); }
 
 /* ============ SCREENS / TITLE ============ */
